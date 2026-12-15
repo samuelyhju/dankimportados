@@ -368,13 +368,13 @@ export function ProductDetailView({
               </button>
             </div>
 
-            <div className="mt-7 grid grid-cols-3 gap-2 sm:gap-5 xl:grid-cols-4">
+            <div className="mt-7 grid grid-cols-2 gap-3.5 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
               {relatedProducts.map((item) => {
                 const qty = getBagQty(item.id);
                 return (
                   <article
                     key={item.id}
-                    className="group flex flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#141418] transition-transform duration-200 hover:-translate-y-0.5 hover:border-amber-400/40 sm:rounded-2xl"
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#141418] transition-all duration-200 hover:-translate-y-0.5 hover:border-amber-400/45"
                   >
                     <button
                       type="button"
@@ -386,24 +386,24 @@ export function ProductDetailView({
                         visualKey={item.visualKey}
                         name={item.name}
                         brand={item.brand}
-                        className="aspect-square w-full border-b border-white/10 sm:aspect-[4/3]"
+                        className="aspect-[4/3] w-full border-b border-white/10"
                       />
-                      <div className="p-2 sm:p-4">
-                        <div className="hidden flex-wrap items-center gap-2 text-xs text-zinc-400 sm:flex">
-                          <span>{item.category}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{item.condition}</span>
+                      <div className="p-3.5 sm:p-5">
+                        <div className="flex items-center gap-1.5 truncate text-[11px] text-zinc-400 sm:text-xs">
+                          <span className="truncate">{item.category}</span>
+                          <span aria-hidden="true" className="hidden sm:inline">·</span>
+                          <span className="hidden sm:inline">{item.condition}</span>
                         </div>
-                        <h3 className="line-clamp-2 min-h-[1.85rem] font-display text-[11px] font-semibold leading-tight text-white group-hover:text-amber-300 sm:mt-1.5 sm:min-h-[2.75rem] sm:text-base">
+                        <h3 className="mt-1.5 line-clamp-2 min-h-[2.25rem] font-display text-[13px] font-semibold leading-snug text-white group-hover:text-amber-300 sm:mt-2 sm:min-h-[2.75rem] sm:text-base">
                           {item.name}
                         </h3>
-                        <p className="mt-1 font-mono text-xs font-semibold tabular-nums text-amber-400 sm:mt-2 sm:text-base">
+                        <p className="mt-2 font-mono text-sm font-bold tabular-nums text-amber-400 sm:text-base">
                           {formatPriceBRL(item.price)}
                         </p>
                       </div>
                     </button>
                     {qty > 0 && (
-                      <div className="border-t border-white/10 px-2 py-1.5 text-right font-mono text-[10px] text-amber-400 sm:px-4 sm:py-2 sm:text-[11px]">
+                      <div className="border-t border-white/10 bg-[#101014]/70 px-3.5 py-2 text-right font-mono text-[11px] text-amber-400 sm:px-5 sm:py-2.5">
                         {qty} na sacola
                       </div>
                     )}

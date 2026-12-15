@@ -499,8 +499,8 @@ function StorefrontContent() {
 
         {/* SECTION 2: PRODUCT CATALOG */}
         <section id="catalogo" className="py-14 sm:py-20 lg:py-24">
-          <div className="mx-auto max-w-[1280px] px-3 sm:px-6">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6">
+            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
               <div>
                 <p className="font-mono text-xs font-medium tracking-wider text-amber-400">
                   Vitrine DANK Imports
@@ -526,11 +526,11 @@ function StorefrontContent() {
               </div>
             </div>
 
-            {/* Category Filter Controls */}
+            {/* Category Filter Controls: single-row horizontal rail on mobile, clean wrap on desktop */}
             <div
               role="tablist"
               aria-label="Filtrar por categoria"
-              className="mt-7 flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-5 sm:mt-8 sm:gap-2 sm:pb-6"
+              className="mt-6 flex items-center gap-2 overflow-x-auto border-b border-white/10 pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mt-8 sm:flex-wrap sm:overflow-visible sm:pb-6"
             >
               {['Todos', ...PRODUCT_CATEGORIES].map((cat) => {
                 const active = selectedCategory === cat;
@@ -541,7 +541,7 @@ function StorefrontContent() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedCategory(cat)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:px-4 sm:py-2 ${
+                    className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:px-4 ${
                       active
                         ? 'bg-amber-400 text-zinc-950'
                         : 'bg-[#141418] text-zinc-300 border border-white/10 hover:border-white/25 hover:text-white'
@@ -559,13 +559,13 @@ function StorefrontContent() {
               </p>
             )}
 
-            {/* Product Grid: 3 columns on mobile (Casas Bahia / Mercado Livre style), 4 on wide desktop */}
+            {/* Product Grid: 2 balanced columns on mobile, 3 on tablet/laptop, 4 on wide desktop */}
             {!productsLoaded && firestoreProducts.length === 0 && catalogSeeded ? (
-              <div className="mt-7 grid grid-cols-3 gap-2 sm:mt-10 sm:gap-5 xl:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3.5 sm:mt-10 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <div
                     key={n}
-                    className="h-[230px] rounded-xl border border-white/10 bg-[#141418] sm:h-[380px] sm:rounded-2xl"
+                    className="h-[300px] rounded-2xl border border-white/10 bg-[#141418] sm:h-[380px]"
                   />
                 ))}
               </div>
@@ -600,14 +600,14 @@ function StorefrontContent() {
                 </div>
               </div>
             ) : (
-              <div className="mt-7 grid grid-cols-3 gap-2 sm:mt-10 sm:gap-5 xl:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-3.5 sm:mt-10 sm:gap-6 md:grid-cols-3 xl:grid-cols-4">
                 {filteredCatalog.map((product) => {
                   const buyUrl = buildProductWhatsappUrl(whatsappNumber, product);
                   const bagQty = getBagQty(product.id);
                   return (
                     <article
                       key={product.id}
-                      className="group flex flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#141418] transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400/40 sm:rounded-2xl"
+                      className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/10 bg-[#141418] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-amber-400/45"
                     >
                       <div>
                         <button
@@ -620,62 +620,56 @@ function StorefrontContent() {
                             visualKey={product.visualKey}
                             name={product.name}
                             brand={product.brand}
-                            className="aspect-square w-full border-b border-white/10 sm:aspect-[4/3]"
+                            className="aspect-[4/3] w-full border-b border-white/10"
                           />
                         </button>
 
-                        <div className="p-2 sm:p-4 lg:p-5">
-                          <div className="hidden flex-wrap items-center gap-2 text-xs text-zinc-400 sm:flex">
-                            <span>{product.category}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{product.condition}</span>
+                        <div className="p-3.5 sm:p-5">
+                          <div className="flex items-center gap-1.5 truncate text-[11px] text-zinc-400 sm:text-xs">
+                            <span className="truncate">{product.category}</span>
+                            <span aria-hidden="true" className="hidden sm:inline">
+                              ·
+                            </span>
+                            <span className="hidden sm:inline">{product.condition}</span>
                             <span aria-hidden="true">·</span>
                             <span
-                              className={
+                              className={`shrink-0 ${
                                 product.inStock ? 'text-emerald-400' : 'text-zinc-500'
-                              }
+                              }`}
                             >
-                              {product.inStock ? 'Pronta entrega' : 'Sob encomenda'}
+                              {product.inStock ? 'Pronta entrega' : 'Encomenda'}
                             </span>
                           </div>
-
-                          <p
-                            className={`truncate text-[10px] font-medium sm:hidden ${
-                              product.inStock ? 'text-emerald-400' : 'text-zinc-500'
-                            }`}
-                          >
-                            {product.inStock ? 'Pronta entrega' : 'Sob encomenda'}
-                          </p>
 
                           <button
                             type="button"
                             onClick={() => openProductDetail(product)}
-                            className="mt-1 block w-full text-left sm:mt-2"
+                            className="mt-1.5 block w-full text-left sm:mt-2"
                           >
-                            <h3 className="line-clamp-2 min-h-[1.85rem] font-display text-[11px] font-semibold leading-tight text-white transition-colors group-hover:text-amber-300 sm:min-h-[2.75rem] sm:text-base lg:text-lg">
+                            <h3 className="line-clamp-2 min-h-[2.25rem] font-display text-[13px] font-semibold leading-snug text-white transition-colors group-hover:text-amber-300 sm:min-h-[2.85rem] sm:text-base lg:text-[17px]">
                               {product.name}
                             </h3>
                           </button>
 
                           {product.storageOrSpec && (
-                            <p className="mt-1.5 hidden truncate font-mono text-xs text-zinc-400 sm:block">
+                            <p className="mt-1 truncate font-mono text-[11px] text-zinc-400 sm:mt-1.5 sm:text-xs">
                               {product.storageOrSpec}
                             </p>
                           )}
 
-                          <p className="mt-2 hidden text-sm leading-relaxed text-zinc-400 lg:line-clamp-2 lg:block">
+                          <p className="mt-2 hidden text-xs leading-relaxed text-zinc-400 sm:line-clamp-2 sm:block">
                             {product.description}
                           </p>
                         </div>
                       </div>
 
-                      <div className="border-t border-white/10 p-2 sm:px-4 sm:py-3.5 lg:px-5 lg:py-4">
-                        <div className="flex items-baseline justify-between gap-1.5">
+                      <div className="border-t border-white/10 bg-[#101014]/70 p-3 sm:px-5 sm:py-4">
+                        <div className="flex items-baseline justify-between gap-2">
                           <div className="min-w-0">
                             <span className="hidden text-[11px] text-zinc-500 sm:block">
-                              Valor
+                              Valor à vista
                             </span>
-                            <span className="block truncate font-mono text-xs font-semibold tabular-nums text-white sm:text-base lg:text-lg">
+                            <span className="block truncate font-mono text-base font-bold tabular-nums tracking-tight text-white sm:text-lg">
                               {formatPriceBRL(product.price)}
                             </span>
                           </div>
@@ -683,29 +677,39 @@ function StorefrontContent() {
                             <button
                               type="button"
                               onClick={() => setBagOpen(true)}
-                              className="hidden shrink-0 font-mono text-[11px] font-medium text-amber-400 hover:underline sm:inline"
+                              className="shrink-0 font-mono text-[11px] font-medium text-amber-400 hover:underline"
                             >
                               {bagQty} na sacola
                             </button>
                           )}
                         </div>
 
-                        <div className="mt-2 grid grid-cols-1 gap-1 sm:mt-3 md:grid-cols-2 md:gap-2">
+                        <div className="mt-2.5 flex items-center gap-2 sm:mt-3.5 sm:grid sm:grid-cols-2">
                           <button
                             type="button"
                             onClick={() => handleAddToBag(product)}
-                            className="order-2 inline-flex items-center justify-center gap-1 rounded-lg border border-white/15 bg-[#0B0B0C] px-1.5 py-1.5 text-[10px] font-medium text-zinc-100 transition-colors hover:border-amber-400/60 hover:text-amber-300 whitespace-nowrap sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-xs md:order-1"
+                            aria-label={
+                              bagQty > 0
+                                ? `Adicionar mais ${product.name} à sacola (${bagQty} itens)`
+                                : `Adicionar ${product.name} à sacola`
+                            }
+                            title="Adicionar à sacola"
+                            className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors whitespace-nowrap sm:h-auto sm:w-full sm:py-2.5 ${
+                              bagQty > 0
+                                ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+                                : 'border-white/15 bg-[#0B0B0C] text-zinc-100 hover:border-amber-400/60 hover:text-amber-300'
+                            }`}
                           >
                             {bagQty > 0 ? (
                               <>
-                                <Check className="h-3 w-3 shrink-0 text-emerald-400 sm:h-3.5 sm:w-3.5" />
-                                <span className="md:hidden">Sacola ({bagQty})</span>
-                                <span className="hidden md:inline">+1 sacola</span>
+                                <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                                <span className="sm:hidden">{bagQty}</span>
+                                <span className="hidden sm:inline">+1 sacola</span>
                               </>
                             ) : (
                               <>
-                                <ShoppingBag className="h-3 w-3 shrink-0 text-amber-400 sm:h-3.5 sm:w-3.5" />
-                                <span>Sacola</span>
+                                <ShoppingBag className="h-4 w-4 shrink-0 text-amber-400 sm:h-3.5 sm:w-3.5" />
+                                <span className="hidden sm:inline">Na sacola</span>
                               </>
                             )}
                           </button>
@@ -714,10 +718,11 @@ function StorefrontContent() {
                             href={buyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="order-1 inline-flex items-center justify-center gap-1 rounded-lg bg-amber-400 px-1.5 py-1.5 text-[10px] font-semibold text-zinc-950 transition-colors hover:bg-amber-300 whitespace-nowrap sm:rounded-xl sm:px-2.5 sm:py-2 sm:text-xs md:order-2"
+                            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 text-xs font-semibold text-zinc-950 transition-colors hover:bg-amber-300 whitespace-nowrap sm:h-auto sm:w-full sm:py-2.5"
                           >
-                            <MessageCircle className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
-                            <span>Comprar</span>
+                            <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+                            <span className="sm:hidden">Comprar</span>
+                            <span className="hidden sm:inline">Comprar agora</span>
                           </a>
                         </div>
                       </div>

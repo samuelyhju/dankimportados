@@ -31,9 +31,9 @@ function StudioSvgArtwork({
 }) {
   if (visualKey === 'thermal') {
     return (
-      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#17171B] via-[#111114] to-[#0B0B0D] p-2 sm:p-6">
+      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#17171B] via-[#111114] to-[#0B0B0D] p-3 sm:p-6">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(245,183,0,0.12),transparent_55%)]" />
-        <svg viewBox="0 0 180 140" className="relative h-14 w-20 sm:h-32 sm:w-40" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 180 140" className="relative h-20 w-28 sm:h-32 sm:w-40" fill="none" aria-hidden="true">
           {/* Matte stainless insulated bottle */}
           <rect x="64" y="16" width="52" height="12" rx="4" fill="#27272A" stroke="#52525B" strokeWidth="1.5" />
           <rect x="70" y="28" width="40" height="8" fill="#18181B" stroke="#F5B700" strokeWidth="1.2" />
@@ -62,7 +62,7 @@ function StudioSvgArtwork({
             LASER EDITION
           </text>
         </svg>
-        <span className="relative mt-1 max-w-full truncate font-mono text-[9px] tracking-wider text-amber-400/90 sm:mt-2 sm:text-[11px]">
+        <span className="relative mt-1 max-w-full truncate font-mono text-[10px] tracking-wider text-amber-400/90 sm:mt-2 sm:text-[11px]">
           {brand || '@dankpersonaliza'}
         </span>
       </div>
@@ -71,9 +71,9 @@ function StudioSvgArtwork({
 
   if (visualKey === 'audio') {
     return (
-      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#17171B] via-[#121216] to-[#0B0B0D] p-2 sm:p-6">
+      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#17171B] via-[#121216] to-[#0B0B0D] p-3 sm:p-6">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(245,183,0,0.12),transparent_55%)]" />
-        <svg viewBox="0 0 180 140" className="relative h-14 w-20 sm:h-32 sm:w-40" fill="none" aria-hidden="true">
+        <svg viewBox="0 0 180 140" className="relative h-20 w-28 sm:h-32 sm:w-40" fill="none" aria-hidden="true">
           {/* Charging case */}
           <rect x="44" y="42" width="92" height="68" rx="22" fill="#1F1F24" stroke="#52525B" strokeWidth="1.8" />
           <path d="M44 64H136" stroke="#3F3F46" strokeWidth="1.5" />
@@ -85,7 +85,7 @@ function StudioSvgArtwork({
           <circle cx="108" cy="42" r="4" fill="#F5B700" />
           <circle cx="90" cy="84" r="2.5" fill="#34D399" />
         </svg>
-        <span className="relative mt-1 max-w-full truncate font-mono text-[9px] tracking-wider text-zinc-400 sm:mt-2 sm:text-[11px]">
+        <span className="relative mt-1 max-w-full truncate font-mono text-[10px] tracking-wider text-zinc-400 sm:mt-2 sm:text-[11px]">
           {brand || 'Áudio Original'}
         </span>
       </div>
@@ -106,12 +106,12 @@ function StudioSvgArtwork({
               : Laptop;
 
   return (
-    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#18181C] via-[#121215] to-[#0B0B0D] p-2 sm:p-6">
+    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#18181C] via-[#121215] to-[#0B0B0D] p-3 sm:p-6">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(245,183,0,0.1),transparent_60%)]" />
-      <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-zinc-900/90 text-amber-400 sm:h-16 sm:w-16 sm:rounded-2xl">
-        <Icon className="h-4 w-4 sm:h-8 sm:w-8" />
+      <div className="relative flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-zinc-900/90 text-amber-400 sm:h-16 sm:w-16 sm:rounded-2xl">
+        <Icon className="h-6 w-6 sm:h-8 sm:w-8" />
       </div>
-      <span className="relative mt-1.5 max-w-full truncate font-mono text-[9px] text-zinc-400 sm:mt-3 sm:text-xs">
+      <span className="relative mt-2 max-w-full truncate font-mono text-[10px] text-zinc-400 sm:mt-3 sm:text-xs">
         {brand || 'DANK Imports'}
       </span>
     </div>
