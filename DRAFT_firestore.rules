@@ -1,0 +1,235 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedEmail() &&
+        request.auth.token.email == 'samuelnetolopesdecarvalho@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        isBootstrappedAdmin() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidCategory(category) {
+      return category in [
+        'iPhone',
+        'Xiaomi',
+        'iPad',
+        'Smartwatch',
+        'Starlink',
+        'Acessórios & Térmicas'
+      ];
+    }
+
+    function isValidCondition(condition) {
+      return condition in [
+        'Novo Lacrado',
+        'Seminovo Premium',
+        'Original'
+      ];
+    }
+
+    function isValidVisualKey(key) {
+      return key in [
+        'iphone',
+        'xiaomi',
+        'ipad',
+        'smartwatch',
+        'starlink',
+        'audio',
+        'thermal',
+        'accessory'
+      ];
+    }
+
+    function isValidSpecItem(item) {
+      return item is map &&
+        item.keys().hasAll(['label', 'value']) &&
+        item.keys().hasOnly(['label', 'value']) &&
+        item.label is string && item.label.size() >= 1 && item.label.size() <= 60 &&
+        item.value is string && item.value.size() >= 1 && item.value.size() <= 160;
+    }
+
+    function isValidSpecsList(listData) {
+      return listData is list &&
+        listData.size() <= 16 &&
+        (listData.size() == 0 || isValidSpecItem(listData[0]));
+    }
+
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 40 && isValidCategory(data.category) &&
+        data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 60 &&
+        (data.price is int || data.price is float) && data.price >= 0 && data.price <= 1000000 &&
+        data.condition is string && data.condition.size() >= 2 && data.condition.size() <= 40 && isValidCondition(data.condition) &&
+        data.description is string && data.description.size() >= 2 && data.description.size() <= 500 &&
+        data.inStock is bool &&
+        data.featured is bool &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (!('storageOrSpec' in data) || (data.storageOrSpec is string && data.storageOrSpec.size() <= 80)) &&
+        (!('specs' in data) || isValidSpecsList(data.specs)) &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 500)) &&
+        (!('visualKey' in data) || (data.visualKey is string && data.visualKey.size() <= 40 && isValidVisualKey(data.visualKey))) &&
+        (!('whatsappNote' in data) || (data.whatsappNote is string && data.whatsappNote.size() <= 200));
+    }
+
+    function isValidStoreSettings(data) {
+      return data.whatsappNumber is string &&
+        data.whatsappNumber.size() >= 10 &&
+        data.whatsappNumber.size() <= 15 &&
+        data.whatsappNumber.matches('^[0-9]{10,15}$') &&
+        data.catalogSeeded is bool &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.role is string && data.role.size() >= 3 && data.role.size() <= 20 && data.role in ['owner', 'manager'] &&
+        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidProductImage(data) {
+      return data.dataUrl is string &&
+        data.dataUrl.size() >= 20 &&
+        data.dataUrl.size() <= 200000 &&
+        data.dataUrl.matches('^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$') &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection: products ---
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+
+      allow create: if isAdmin() &&
+        isValidId(productId) &&
+        incoming().keys().hasAll([
+          'name', 'category', 'brand', 'price', 'condition',
+          'description', 'inStock', 'featured', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'name', 'category', 'brand', 'price', 'condition',
+          'storageOrSpec', 'specs', 'description', 'imageUrl', 'visualKey',
+          'inStock', 'featured', 'whatsappNote', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidProduct(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'brand', 'price', 'condition',
+          'storageOrSpec', 'specs', 'description', 'imageUrl', 'visualKey',
+          'inStock', 'featured', 'whatsappNote', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    // --- Collection: productImages ---
+    match /productImages/{imageId} {
+      allow get: if isValidId(imageId);
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidId(imageId) &&
+        incoming().keys().hasAll(['dataUrl', 'createdBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['dataUrl', 'createdBy', 'createdAt']) &&
+        isValidProductImage(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(imageId);
+    }
+
+    // --- Collection: settings ---
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(settingId) &&
+        incoming().keys().hasAll(['whatsappNumber', 'catalogSeeded', 'updatedBy', 'updatedAt']) &&
+        incoming().keys().hasOnly(['whatsappNumber', 'catalogSeeded', 'updatedBy', 'updatedAt']) &&
+        isValidStoreSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(settingId) &&
+        isValidStoreSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber', 'catalogSeeded', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: admins ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isSignedIn() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(adminId) &&
+        incoming().keys().hasAll(['email', 'role', 'addedBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'role', 'addedBy', 'createdAt']) &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedBy == existing().addedBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+
+      allow delete: if isAdmin() && isValidId(adminId) && adminId != request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,257 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Produto do catálogo da DANK Imports (celulares, iPads, smartwatches, Starlink e acessórios).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Nome comercial do produto",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria principal do catálogo",
+          "enum": [
+            "iPhone",
+            "Xiaomi",
+            "iPad",
+            "Smartwatch",
+            "Starlink",
+            "Acessórios & Térmicas"
+          ],
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "brand": {
+          "type": "string",
+          "description": "Marca fabricante ou linha",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "price": {
+          "type": "number",
+          "description": "Preço em reais (BRL); 0 indica sob consulta"
+        },
+        "condition": {
+          "type": "string",
+          "description": "Condição ou garantia do produto",
+          "enum": [
+            "Novo Lacrado",
+            "Seminovo Premium",
+            "Original"
+          ],
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "storageOrSpec": {
+          "type": "string",
+          "description": "Resumo curto exibido no card do catálogo",
+          "maxLength": 80
+        },
+        "specs": {
+          "type": "array",
+          "description": "Lista estruturada de especificações técnicas (label e value) para a ficha do produto"
+        },
+        "description": {
+          "type": "string",
+          "description": "Descrição comercial do produto",
+          "minLength": 2,
+          "maxLength": 500
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL ou caminho de imagem do produto",
+          "maxLength": 500
+        },
+        "visualKey": {
+          "type": "string",
+          "description": "Chave de ilustração visual padrão para o card",
+          "enum": [
+            "iphone",
+            "xiaomi",
+            "ipad",
+            "smartwatch",
+            "starlink",
+            "audio",
+            "thermal",
+            "accessory"
+          ],
+          "maxLength": 40
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Disponibilidade imediata na loja"
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Destaque na vitrine principal"
+        },
+        "whatsappNote": {
+          "type": "string",
+          "description": "Observação adicional enviada na mensagem de WhatsApp",
+          "maxLength": 200
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID do administrador que cadastrou o item",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de criação no servidor"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data da última atualização no servidor"
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "brand",
+        "price",
+        "condition",
+        "description",
+        "inStock",
+        "featured",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Configurações públicas da loja DANK Imports (WhatsApp de atendimento e estado de inicialização).",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Número oficial de WhatsApp com DDI e DDD (apenas dígitos)",
+          "pattern": "^[0-9]{10,15}$",
+          "minLength": 10,
+          "maxLength": 15
+        },
+        "catalogSeeded": {
+          "type": "boolean",
+          "description": "Indica se o catálogo inicial já foi sincronizado no Firestore"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID do administrador que atualizou as configurações",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data da última atualização no servidor"
+        }
+      },
+      "required": [
+        "whatsappNumber",
+        "catalogSeeded",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administrador autorizado a gerenciar o catálogo.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "manager"
+          ],
+          "minLength": 3,
+          "maxLength": 20
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "email",
+        "role",
+        "addedBy",
+        "createdAt"
+      ]
+    },
+    "ProductImage": {
+      "title": "ProductImage",
+      "description": "Foto enviada no painel administrativo para exibição nos produtos do catálogo.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "description": "Imagem comprimida em Data URL (WebP, JPEG ou PNG)",
+          "pattern": "^data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$",
+          "minLength": 20,
+          "maxLength": 200000
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID do administrador que enviou a foto",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de envio no servidor"
+        }
+      },
+      "required": [
+        "dataUrl",
+        "createdBy",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Catálogo público de produtos da DANK Imports com leitura aberta e escrita restrita a administradores."
+    },
+    "/productImages/{imageId}": {
+      "schema": {
+        "$ref": "#/entities/ProductImage"
+      },
+      "description": "Fotos de produtos otimizadas enviadas pelos administradores, acessíveis individualmente pelo catálogo."
+    },
+    "/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/StoreSettings"
+      },
+      "description": "Configurações públicas da loja (WhatsApp e controle de seed)."
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Lista de administradores autorizados."
+    }
+  }
+}

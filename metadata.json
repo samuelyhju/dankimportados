@@ -1,0 +1,6 @@
+{
+  "name": "DANK Imports — Tecnologia & Assistência Técnica",
+  "description": "Catálogo oficial da DANK Imports em Porto Nacional - TO: iPhone, Xiaomi, iPad, Smartwatch, Starlink e Assistência Técnica especializada.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
